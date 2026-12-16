@@ -1,0 +1,24 @@
+{
+  "site_bytes": 849006191,
+  "max_file_bytes": 25165824,
+  "default_resolution": [
+    3840,
+    2160
+  ],
+  "test": "Plain HTTP server under repository subpath, without COOP/COEP headers; Chrome Metal WebGPU",
+  "presents": 1660,
+  "page_errors": [],
+  "failed_requests": [],
+  "cross_origin_isolated": false,
+  "remote_github_deployment_tested": false,
+  "branding": {
+    "menu_label": "port by zaddy",
+    "quit_handler_destination": "http://zaddy.ftp.sh/",
+    "click_navigation_verified": true,
+    "destination_intercepted_in_test": true,
+    "custom_loader_removed_after_rendering": true,
+    "page_errors": [],
+    "failed_requests": [],
+    "scope": "Menu screenshot and actual native handler click verified using Chrome Metal at 4K, no custom server headers."
+  }
+}
