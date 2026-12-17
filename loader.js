@@ -58,7 +58,7 @@
       else if (M && M._unibridge_frames) frames = M._unibridge_frames();
       else if (M && M._arecomp_frame_count) frames = M._arecomp_frame_count();
     } catch (e) { return; }
-    if (frames > 60) { clearInterval(readyPoll); finishIntro(); }
+    if (frames > 60 && !M?.rariStartupQuality?.pending && !window.__portLoadError) { clearInterval(readyPoll); finishIntro(); }
   }, 150);
 })();
 (function(){
@@ -85,6 +85,11 @@
       if (window.__portLoadError) { txt.textContent = window.__portLoadError; el.setAttribute("role", "alert"); fill.style.width = "100%"; return; }
       if (gone) return;
       var M = window.Module, fc = 0; try { fc = M && M.uewPresents ? M.uewPresents : M && M._unibridge_frames ? M._unibridge_frames() : (M && M._arecomp_frame_count ? M._arecomp_frame_count() : 0); } catch (e) {}
+      if (fc > 60 && M?.rariStartupQuality?.pending) {
+        txt.textContent = "Checking graphics performance…";
+        fill.style.width = "96%";
+        return;
+      }
       if (fc > 60) { window.dispatchEvent(new Event("game-ready")); gone = true; el.style.opacity = "0"; setTimeout(function () { el.remove(); }, 900); return; }
       var p = window.__portProgress;
       if (window.__ubWaitReload) { txt.textContent = "Preparing\u2026"; fill.style.width = "5%"; }

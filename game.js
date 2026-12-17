@@ -8958,8 +8958,10 @@ function _uewg_present(view, ringUsed) {
     h.tex = 0;
     h.texPx = 0;
     h.upBytes = 0;
+    const recordQuality = Module.rariRecordFrame;
     g.queue.onSubmittedWorkDone().then(() => {
       const ms = performance.now() - t0;
+      if (recordQuality && recordQuality === Module.rariRecordFrame) recordQuality(t0, ms, src?.__w, src?.__h);
       if (ms > 150 && (h.gpuLogged = (h.gpuLogged || 0) + 1) < 100) console.log(`[hitch] GPU took ${ms.toFixed(0)} ms for a frame: ${info}`);
     });
   }
