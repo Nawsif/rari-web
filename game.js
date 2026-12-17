@@ -6766,14 +6766,28 @@ var _uew_js_frame_request = function(seq) {
   if (!Module.uewFrameVis && typeof document !== "undefined" && typeof addEventListener !== "undefined") {
     Module.uewFrameVis = 1;
     addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden" && Module.uewFramePending && Module.uewFrameGo) later(0, Module.uewFrameGo);
+      if (Module.uewFramePending && Module.uewFrameGo) later(0, Module.uewFrameGo);
     });
   }
+  const requested = Number(Module.uewHostOptions && Module.uewHostOptions.targetfps) || 0;
+  const target = requested >= 1 && requested <= 240 ? requested : 0;
+  const paced = target && Module.uewHostOptions && Module.uewHostOptions.framepacing;
+  const interval = 1e3 / (target || 60);
+  const deadline = (Module.uewLastGo || 0) + interval;
   const tok = Module.uewFrameTok = (Module.uewFrameTok | 0) + 1;
   const go = Module.uewFrameGo = () => {
     if (Module.uewFrameTok !== tok || !Module.uewFramePending) return;
+    // A display callback may arrive before the requested interval (e.g. a 120 Hz display).
+    // Keep the pending frame until its deadline rather than silently exceeding the target.
+    const remaining = deadline - performance.now();
+    if (target && remaining > .25) {
+      later(paced ? Math.ceil(remaining) : remaining, go);
+      return;
+    }
     Module.uewFramePending = 0;
-    Module.uewLastGo = performance.now();
+    const released = performance.now();
+    // Preserve the schedule across small timer delays, but discard missed intervals after a stall.
+    Module.uewLastGo = paced ? Math.max(deadline, released - interval) : released;
     Module.uewFrameSeq = (Module.uewFrameSeq | 0) + 1;
     // the count lives in wasm memory, so threads on every core see it
     HEAP32[Module.uewFrameSeqPtr / 4 >>> 0] = Module.uewFrameSeq;
@@ -6784,9 +6798,17 @@ var _uew_js_frame_request = function(seq) {
     }
   };
   // timer releases keep the 60 Hz rhythm of the last released frame, so they never run ahead of a real display
-  const due = Math.max(0, (Module.uewLastGo || 0) + 1e3 / 60 - performance.now());
+  const due = Math.max(0, deadline - performance.now());
   const hidden = typeof document !== "undefined" && document.visibilityState === "hidden";
-  if (hidden) later(due, go); else if (typeof requestAnimationFrame === "undefined") setTimeout(go, 0); else if (due <= 0 && !(Module.uewRafOnly = Module.uewRafOnly !== undefined ? Module.uewRafOnly : /[?&]rafonly=1/.test(location.search))) {
+  if (paced && !hidden && !Module.uewRafOnly && !/[?&]rafonly=1/.test(location.search)) {
+    if (due > 0) later(Math.ceil(due), go); else {
+      const ch = Module.uewDeadlineCh || (Module.uewDeadlineCh = new MessageChannel);
+      ch.port1.onmessage = event => {
+        if (event.data === Module.uewFrameTok && Module.uewFrameGo) Module.uewFrameGo();
+      };
+      ch.port2.postMessage(tok);
+    }
+  } else if (hidden) later(paced ? Math.ceil(due) : due, go); else if (typeof requestAnimationFrame === "undefined") setTimeout(go, 0); else if (due <= 0 && !(Module.uewRafOnly = Module.uewRafOnly !== undefined ? Module.uewRafOnly : /[?&]rafonly=1/.test(location.search))) {
     // the render thread is already a whole 60 Hz interval behind: waiting for the next vsync only adds up to 16 ms
     // to a frame that is late anyway, so it goes on at the next turn of the event loop
     const ch = Module.uewGoCh || (Module.uewGoCh = new MessageChannel);
@@ -7461,22 +7483,36 @@ function _uewg_draw(p) {
       g.skip.nopipe++;
       return;
     }
-    // state already set in this pass is not set again
+    // All state must reset on a new render pass, but its scratch buffers can be reused.
     let st = g.pst;
     if (!st || st.pass !== pass) {
-      st = g.pst = {
-        pass,
-        pipe: -1,
-        bg: new Int32Array(4).fill(-1),
-        off: new Uint32Array(32),
-        nd: new Int32Array(4),
-        vb: new Int32Array(48).fill(-2),
-        vp: new Float32Array(6).fill(NaN),
-        sc: new Int32Array(4).fill(-1),
-        sref: -1,
-        bc: new Float32Array(4).fill(NaN),
-        ib: new Int32Array(3).fill(-2)
-      };
+      const reuse = Module.uewReusePassState !== false;
+      if (!st || !reuse) {
+        st = g.pst = {
+          pass: null,
+          pipe: -1,
+          bg: new Int32Array(4),
+          off: new Uint32Array(32),
+          nd: new Int32Array(4),
+          vb: new Int32Array(48),
+          vp: new Float32Array(6),
+          sc: new Int32Array(4),
+          sref: -1,
+          bc: new Float32Array(4),
+          ib: new Int32Array(3)
+        };
+      }
+      st.pass = pass;
+      st.pipe = -1;
+      st.bg.fill(-1);
+      st.off.fill(0);
+      st.nd.fill(0);
+      st.vb.fill(-2);
+      st.vp.fill(NaN);
+      st.sc.fill(-1);
+      st.sref = -1;
+      st.bc.fill(NaN);
+      st.ib.fill(-2);
     }
     if (st.pipe !== pipeId) {
       pass.setPipeline(pipe);
