@@ -1,0 +1,30 @@
+{
+  "original_guest_mb": 3584,
+  "guest_mb": 2048,
+  "linear_constant_address": 388608,
+  "neighbor_image_lo": 4194304,
+  "neighbor_image_hi": 155975680,
+  "confirmed_i64_load_file_offset": 121492650,
+  "wasm_modified": false,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "chrome_heap_bytes": 2467102720,
+  "tested": [
+    "main menu",
+    "New Game",
+    "door dragging and admissions",
+    "save reload",
+    "Continue"
+  ],
+  "failed_requests": [],
+  "page_errors": [],
+  "full_endgame_retested": false,
+  "changed_web_files": [
+    "index.html",
+    "loader.js",
+    "startup-memory.js",
+    "bootplan.txt"
+  ]
+}

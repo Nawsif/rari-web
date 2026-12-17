@@ -1,0 +1,16 @@
+{
+  "frames": 1765,
+  "guestMB": 2048,
+  "heapBytes": 2467102720,
+  "error": null,
+  "status": "",
+  "quality": {
+    "preset": "ultra",
+    "width": 3840,
+    "height": 2160,
+    "density": 1.5
+  },
+  "audioPeak": 0.2821044921875,
+  "page_errors": [],
+  "failed_requests": []
+}

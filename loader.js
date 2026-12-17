@@ -49,7 +49,7 @@
   }
 
   window.addEventListener('game-ready', finishIntro, { once: true });
-  window.addEventListener('game-load-error', function () { screen.remove(); }, { once: true });
+  window.addEventListener('game-load-error', function () { screen.style.opacity = '1'; }, { once: true });
   var readyPoll = setInterval(function () {
     if (!screen.isConnected) { clearInterval(readyPoll); return; }
     var M = window.Module, frames = 0;
@@ -82,6 +82,7 @@
     var gone = false, frames = 0;
     function mb(n) { return (n / 1048576).toFixed(0); }
     setInterval(function () {
+      if (window.__portLoadError) { txt.textContent = window.__portLoadError; el.setAttribute("role", "alert"); fill.style.width = "100%"; return; }
       if (gone) return;
       var M = window.Module, fc = 0; try { fc = M && M.uewPresents ? M.uewPresents : M && M._unibridge_frames ? M._unibridge_frames() : (M && M._arecomp_frame_count ? M._arecomp_frame_count() : 0); } catch (e) {}
       if (fc > 60) { window.dispatchEvent(new Event("game-ready")); gone = true; el.style.opacity = "0"; setTimeout(function () { el.remove(); }, 900); return; }
