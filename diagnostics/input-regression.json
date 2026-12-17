@@ -1,0 +1,46 @@
+[
+  {
+    "name": "touch press reaches guest",
+    "passed": true
+  },
+  {
+    "name": "touch move uses canvas coordinates with letterbox offset",
+    "passed": true
+  },
+  {
+    "name": "touch release reaches guest",
+    "passed": true
+  },
+  {
+    "name": "4K relative deltas match absolute movement",
+    "passed": true
+  },
+  {
+    "name": "drag continues into letterbox outside canvas",
+    "passed": true
+  },
+  {
+    "name": "blur releases mouse",
+    "passed": true
+  },
+  {
+    "name": "blur releases keyboard",
+    "passed": true
+  },
+  {
+    "name": "one Shift release leaves other Shift active",
+    "passed": true
+  },
+  {
+    "name": "last Shift release clears generic Shift",
+    "passed": true
+  },
+  {
+    "name": "touch cancellation releases guest button",
+    "passed": true
+  },
+  {
+    "name": "mouse button not duplicated by compatibility events",
+    "passed": true
+  }
+]

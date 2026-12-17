@@ -1,0 +1,31 @@
+{
+  "fix": "Module.uewAsyncShaders=false for this game; wait for pipeline compilation instead of dropping one-shot capture draws",
+  "root_cause": "Asynchronous pipeline compilation skipped camera render draws before BranchPhoto readback. Halftone RGB is intentionally white; alpha encodes the picture.",
+  "default_4k_without_query_override": true,
+  "photo_visible_in_newspaper": true,
+  "photo_survives_reload_exactly": true,
+  "first_compile_pauses_possible": true,
+  "old_saved_blank_photos_automatically_repaired": false,
+  "alpha_extrema": [
+    0,
+    255
+  ],
+  "alpha_stddev": 70.67931670536875,
+  "branch_two_test": {
+    "people": 8610000000.0,
+    "endingSeen": true,
+    "endingRuns": 1,
+    "branch": 2,
+    "history_count": 2,
+    "photo_alpha_stddev": 91.9994507544304
+  },
+  "branch_two_persistence": {
+    "branch": 2,
+    "endingSeen": true,
+    "people": 8610000000.0,
+    "history_count": 2,
+    "second_photo_exact_match": true
+  },
+  "next_branch_cancel_tested": true,
+  "end_screen_return_to_main_menu_tested": true
+}

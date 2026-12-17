@@ -1,0 +1,12 @@
+{
+  "settings.json": {
+    "before_sha256": "ced4a0e909701a6bd9bc47614a7780027676dfaa7dba69c058e37c2807a3d2de",
+    "after_sha256": "ced4a0e909701a6bd9bc47614a7780027676dfaa7dba69c058e37c2807a3d2de",
+    "exact_match": true
+  },
+  "save.json": {
+    "before_sha256": "1a0401b930157dd732a8ba20070d7bd4ba7c2694d3d105cc5fe8c128b061f20a",
+    "after_sha256": "1a0401b930157dd732a8ba20070d7bd4ba7c2694d3d105cc5fe8c128b061f20a",
+    "exact_match": true
+  }
+}

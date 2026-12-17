@@ -1,0 +1,11 @@
+--- a/index.html
++++ b/index.html
+@@ -63,7 +63,7 @@
+     uewSave: "/save/RoundAndRound",
+     uewSeed: {},
+     uewTiers: {},
+-    uewAsyncShaders: true,
++    uewAsyncShaders: false,
+     uewDebugPanel: false,
+     uewNetPlaceholders: false,
+     uewCacheMB: 320,

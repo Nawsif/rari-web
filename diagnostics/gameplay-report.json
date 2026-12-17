@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-16",
+  "browser": "Chrome 159, Apple Metal WebGPU",
+  "render_resolution": [
+    3840,
+    2160
+  ],
+  "fixed": [
+    "Touch/pen drag input absent",
+    "Movement stops when dragging outside canvas",
+    "Mouse and keyboard stay held when tab loses focus",
+    "Relative pointer deltas use CSS pixels while cursor uses render pixels",
+    "Generic Shift/Ctrl/Alt release while opposite modifier is still held"
+  ],
+  "input_regression_checks_passed": 11,
+  "gameplay": {
+    "main_game_admitted": 27,
+    "main_upgrades_purchased": true,
+    "orbital_gate_admitted_this_run": 167,
+    "touch_drag_admitted_visitor": true,
+    "mixed_touch_and_mouse_input": true,
+    "pause_resume": true,
+    "settings_navigation": true,
+    "continue_after_reload": true,
+    "save_reload_exact_bytes": true,
+    "settings_reload_exact_bytes": true,
+    "changed_reduce_motion_setting_restored": true,
+    "audio_context": "running",
+    "audio_sample_rate": 48000,
+    "audio_nonzero_peak": 0.0179901123046875
+  },
+  "page_errors": [],
+  "failed_requests": [],
+  "full_game_completion_verified": false,
+  "unverified": [
+    "Late upgrades and rebirths",
+    "Endings and full completion",
+    "Actual mobile hardware/browser compatibility",
+    "Remote GitHub Pages deployment"
+  ],
+  "implementation": {
+    "served_js_sha256": "542857f782a0a09fca14b90e5b29620d8ae36bdb1055aa18c0be3aa7847ba31a",
+    "source_archive_updated": true,
+    "script_url_cache_version": "20261216-input-fix"
+  }
+}

@@ -1,0 +1,142 @@
+--- a/game.js
++++ b/game.js
+@@ -9449,52 +9449,103 @@
+     return 0;
+   };
+   const generic = k => k === 160 || k === 161 ? 16 : k === 162 || k === 163 ? 17 : k === 164 || k === 165 ? 18 : 0;
++  const heldKeys = new Set();
+   const key = down => e => {
+     const k = vk(e);
+     if (!k) return;
+     e.preventDefault();
+     const g = generic(k);
+-    if (g) q.push([ down ? 1 : 2, g, 0, 0, 0 ]);
+-    q.push([ down ? 1 : 2, k, 0, 0, 0 ]);
+-    if (down && e.key.length === 1) q.push([ 3, e.key.codePointAt(0), 0, 0, 0 ]);
++    if (down) {
++      heldKeys.add(k);
++      if (g) q.push([1, g, 0, 0, 0]);
++      q.push([1, k, 0, 0, 0]);
++      if (e.key.length === 1) q.push([3, e.key.codePointAt(0), 0, 0, 0]);
++    } else {
++      heldKeys.delete(k);
++      q.push([2, k, 0, 0, 0]);
++      if (g && !Array.from(heldKeys).some(v => generic(v) === g)) q.push([2, g, 0, 0, 0]);
++    }
+   };
+-  window.addEventListener("keydown", key(true));
+-  window.addEventListener("keyup", key(false));
++  window.addEventListener('keydown', key(true));
++  window.addEventListener('keyup', key(false));
++  const heldButtons = new Set();
++  let activePointer = null;
+   const pos = e => {
+     const r = canvas.getBoundingClientRect();
+-    return [ Math.round((e.clientX - r.left) * canvas.width / r.width), Math.round((e.clientY - r.top) * canvas.height / r.height) ];
++    return [Math.round((e.clientX-r.left)*canvas.width/r.width), Math.round((e.clientY-r.top)*canvas.height/r.height)];
+   };
+-  canvas.addEventListener("mousemove", e => {
+-    const [x, y] = pos(e);
+-    q.push([ 4, x, y, e.movementX | 0, e.movementY | 0 ]);
+-  });
+-  const btn = [ 0, 2, 1, 3, 4 ];
+-  // a press carries no position in the messages it becomes, so the pointer goes there first: a tap, or a click with
+-  // no movement before it, landed wherever the last movement left the pointer
+-  const at = e => {
+-    if (e.target === canvas) {
+-      const [x, y] = pos(e);
+-      q.push([ 4, x, y, 0, 0 ]);
+-    }
++  const motion = e => {
++    const [x,y] = pos(e), r = canvas.getBoundingClientRect();
++    const locked = document.pointerLockElement === canvas;
++    const dx = Math.round((e.movementX || 0)*(locked ? 1 : canvas.width/r.width));
++    const dy = Math.round((e.movementY || 0)*(locked ? 1 : canvas.height/r.height));
++    q.push([4,x,y,dx,dy]);
+   };
+-  canvas.addEventListener("mousedown", e => {
+-    e.preventDefault();
+-    at(e);
+-    q.push([ 5, btn[e.button] ?? 0, 1, 0, 0 ]);
+-  });
+-  window.addEventListener("mouseup", e => {
+-    at(e);
+-    q.push([ 5, btn[e.button] ?? 0, 0, 0, 0 ]);
+-  });
+-  canvas.addEventListener("wheel", e => {
+-    e.preventDefault();
+-    q.push([ 6, e.deltaY < 0 ? 1 : -1, 0, 0, 0 ]);
+-  }, {
+-    passive: false
+-  });
+-  canvas.addEventListener("contextmenu", e => e.preventDefault());
+-  window.addEventListener("focus", () => q.push([ 8, 1, 0, 0, 0 ]));
+-  window.addEventListener("blur", () => q.push([ 8, 0, 0, 0, 0 ]));
++  // DOM buttons uses left/right/middle bits; the guest uses left/middle/right indices.
++  const buttons = mask => {
++    for (const [bit,button] of [[1,0],[2,2],[4,1],[8,3],[16,4]]) {
++      const down = !!(mask & bit);
++      if (down === heldButtons.has(button)) continue;
++      if (down) heldButtons.add(button); else heldButtons.delete(button);
++      q.push([5,button,down ? 1 : 0,0,0]);
++    }
++  };
++  const release = () => {
++    buttons(0);
++    const id = activePointer; activePointer = null;
++    try { if (id !== null && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id); } catch (_) {}
++  };
++  canvas.style.touchAction = 'none';
++  if ('PointerEvent' in window) {
++    canvas.addEventListener('pointerdown', e => {
++      if (!e.isPrimary || (activePointer !== null && activePointer !== e.pointerId)) return;
++      e.preventDefault(); canvas.focus({preventScroll:true});
++      activePointer = e.pointerId;
++      motion(e); buttons(e.buttons);
++      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
++    });
++    window.addEventListener('pointermove', e => {
++      if (!e.isPrimary) return;
++      if (activePointer !== null ? activePointer !== e.pointerId : e.target !== canvas) return;
++      motion(e);
++      if (activePointer !== null) buttons(e.buttons);
++    });
++    window.addEventListener('pointerup', e => {
++      if (e.pointerId !== activePointer) return;
++      motion(e); buttons(e.buttons);
++      if (!e.buttons) release();
++    });
++    window.addEventListener('pointercancel', e => { if (e.pointerId === activePointer) release(); });
++    canvas.addEventListener('lostpointercapture', e => { if (e.pointerId === activePointer) release(); });
++  } else {
++    canvas.addEventListener('mousedown', e => {
++      e.preventDefault(); canvas.focus({preventScroll:true}); activePointer = 0;
++      motion(e); buttons(e.buttons);
++    });
++    window.addEventListener('mousemove', e => {
++      if (activePointer === null && e.target !== canvas) return;
++      motion(e); if (activePointer !== null) buttons(e.buttons);
++    });
++    window.addEventListener('mouseup', e => {
++      if (activePointer === null) return;
++      motion(e); buttons(e.buttons); if (!e.buttons) release();
++    });
++  }
++  canvas.addEventListener('wheel', e => {
++    e.preventDefault(); q.push([6,e.deltaY < 0 ? 1 : -1,0,0,0]);
++  }, {passive:false});
++  canvas.addEventListener('contextmenu', e => e.preventDefault());
++  const loseFocus = () => {
++    release();
++    const generics = new Set();
++    for (const k of heldKeys) { q.push([2,k,0,0,0]); if (generic(k)) generics.add(generic(k)); }
++    heldKeys.clear();
++    for (const g of generics) q.push([2,g,0,0,0]);
++    q.push([8,0,0,0,0]);
++  };
++  window.addEventListener('focus', () => q.push([8,1,0,0,0]));
++  window.addEventListener('blur', loseFocus);
++  document.addEventListener('visibilitychange', () => { if (document.hidden) loseFocus(); });
+   // the render size is fixed by the page unless it opts into following the window
+   if (Module.uewAutoSize) new ResizeObserver(() => {
+     const w = Math.max(1, Math.round(canvas.clientWidth * devicePixelRatio)), h = Math.max(1, Math.round(canvas.clientHeight * devicePixelRatio));

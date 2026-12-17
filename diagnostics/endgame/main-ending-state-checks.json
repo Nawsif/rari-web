@@ -1,0 +1,34 @@
+{
+  "ending-save": {
+    "people": 8200000000.0,
+    "endingSeen": true,
+    "endingRuns": 1,
+    "branch": 1,
+    "site": 0,
+    "historyCount": 1
+  },
+  "keep-running-save": {
+    "people": 8200000000.0,
+    "endingSeen": true,
+    "endingRuns": 1,
+    "branch": 1,
+    "site": 0,
+    "historyCount": 1
+  },
+  "completed-reload-save": {
+    "people": 8200000000.0,
+    "endingSeen": true,
+    "endingRuns": 1,
+    "branch": 1,
+    "site": 0,
+    "historyCount": 1
+  },
+  "branch-two-final-state": {
+    "people": 0.0,
+    "endingSeen": false,
+    "endingRuns": 1,
+    "branch": 2,
+    "site": 1,
+    "historyCount": 1
+  }
+}

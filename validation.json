@@ -20,5 +20,137 @@
     "page_errors": [],
     "failed_requests": [],
     "scope": "Menu screenshot and actual native handler click verified using Chrome Metal at 4K, no custom server headers."
+  },
+  "gameplay_validation": {
+    "date": "2026-12-16",
+    "browser": "Chrome 159, Apple Metal WebGPU",
+    "render_resolution": [
+      3840,
+      2160
+    ],
+    "fixed": [
+      "Touch/pen drag input absent",
+      "Movement stops when dragging outside canvas",
+      "Mouse and keyboard stay held when tab loses focus",
+      "Relative pointer deltas use CSS pixels while cursor uses render pixels",
+      "Generic Shift/Ctrl/Alt release while opposite modifier is still held"
+    ],
+    "input_regression_checks_passed": 11,
+    "gameplay": {
+      "main_game_admitted": 27,
+      "main_upgrades_purchased": true,
+      "orbital_gate_admitted_this_run": 167,
+      "touch_drag_admitted_visitor": true,
+      "mixed_touch_and_mouse_input": true,
+      "pause_resume": true,
+      "settings_navigation": true,
+      "continue_after_reload": true,
+      "save_reload_exact_bytes": true,
+      "settings_reload_exact_bytes": true,
+      "changed_reduce_motion_setting_restored": true,
+      "audio_context": "running",
+      "audio_sample_rate": 48000,
+      "audio_nonzero_peak": 0.0179901123046875
+    },
+    "page_errors": [],
+    "failed_requests": [],
+    "full_game_completion_verified": false,
+    "unverified": [
+      "Late upgrades and rebirths",
+      "Endings and full completion",
+      "Actual mobile hardware/browser compatibility",
+      "Remote GitHub Pages deployment"
+    ],
+    "implementation": {
+      "served_js_sha256": "542857f782a0a09fca14b90e5b29620d8ae36bdb1055aa18c0be3aa7847ba31a",
+      "source_archive_updated": true,
+      "script_url_cache_version": "20261216-input-fix"
+    }
+  },
+  "endgame_validation": {
+    "method": "Staged late-game save files in a fresh temporary Chrome profile; normal game trigger logic executed. No shipped save or completion logic changed.",
+    "resolution": [
+      3840,
+      2160
+    ],
+    "main_ending": {
+      "credits_reached": true,
+      "people": 8200000000,
+      "endingSeen": true,
+      "endingRuns": 1,
+      "keep_running_tested": true,
+      "reload_preserves_completion": true,
+      "branch_2_started": true,
+      "branch_2_site": 1,
+      "franchise_agreement_tested": true
+    },
+    "orbital_gate": {
+      "normal_run_ending_tested": true,
+      "normal_run_star_award": 475,
+      "titan_encounter_spawned": true,
+      "final_charge_staged": 0.995,
+      "charge_capacity_perk_staged": 2,
+      "ending_flag_before_final_input": false,
+      "ending_triggered_by_game": true,
+      "credits_reached": true,
+      "titans_recorded": 1,
+      "reload_preserves_completion": true,
+      "infinite_mode_enabled": true
+    },
+    "page_errors": [],
+    "failed_requests": [],
+    "native_traps": [],
+    "known_defects": [],
+    "limits": [
+      "Not a complete unassisted playthrough",
+      "Late-game economy, every upgrade, every branch and rebirth combination not exhaustively verified",
+      "Orbital Gate tests after initial run-ending used syncshaders=1",
+      "No comparison against original native endgame rendering",
+      "Remote Pages deployment not tested"
+    ],
+    "full_endgame_fidelity_verified": false,
+    "newspaper_fix": {
+      "fix": "Module.uewAsyncShaders=false for this game; wait for pipeline compilation instead of dropping one-shot capture draws",
+      "root_cause": "Asynchronous pipeline compilation skipped camera render draws before BranchPhoto readback. Halftone RGB is intentionally white; alpha encodes the picture.",
+      "default_4k_without_query_override": true,
+      "photo_visible_in_newspaper": true,
+      "photo_survives_reload_exactly": true,
+      "first_compile_pauses_possible": true,
+      "old_saved_blank_photos_automatically_repaired": false,
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_stddev": 70.67931670536875,
+      "branch_two_test": {
+        "people": 8610000000.0,
+        "endingSeen": true,
+        "endingRuns": 1,
+        "branch": 2,
+        "history_count": 2,
+        "photo_alpha_stddev": 91.9994507544304
+      },
+      "branch_two_persistence": {
+        "branch": 2,
+        "endingSeen": true,
+        "people": 8610000000.0,
+        "history_count": 2,
+        "second_photo_exact_match": true
+      },
+      "next_branch_cancel_tested": true,
+      "end_screen_return_to_main_menu_tested": true,
+      "branch_three_opened": {
+        "branch": 3,
+        "site": 3,
+        "people": 0.0,
+        "endingSeen": false,
+        "history_count": 2
+      }
+    },
+    "remaining_limits": [
+      "Old saved blank images are not reconstructed automatically",
+      "Unsupported rendering stages remain in the runtime",
+      "Not every branch, perk, rebirth or upgrade combination tested"
+    ]
   }
 }
