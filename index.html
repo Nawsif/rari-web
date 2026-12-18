@@ -132,6 +132,41 @@ ${fps ? (1000 / fps).toFixed(1) : "0"} ms`;
 </script>
 <script src="rari-performance.js?v=auto-graphics-1"></script>
 <script src="startup-memory.js?v=20261217-memory-fix"></script>
-<script src="game.js?v=auto-graphics-1"></script>
+<script>
+  (() => {
+    const showStartError = (message, unsupported) => {
+      window.__portLoadError = message;
+      const panel = document.getElementById("status");
+      panel.hidden = false;
+      panel.style.cssText = "position:fixed;inset:0;z-index:30;box-sizing:border-box;overflow:auto;display:grid;place-content:center;padding:24px;background:#111;color:#eee;text-align:center;font:16px/1.5 system-ui,sans-serif";
+      panel.setAttribute("role", "alert");
+      const heading = document.createElement("h1");
+      heading.textContent = "Round and Round Inc.";
+      heading.style.fontSize = "clamp(20px, 5vw, 32px)";
+      const detail = document.createElement("p");
+      detail.style.maxWidth = "40ch";
+      detail.textContent = message;
+      panel.replaceChildren(heading, detail);
+      if (unsupported && window.top !== window) {
+        const link = document.createElement("a");
+        link.textContent = "Open the game directly";
+        link.href = location.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.style.color = "#c7d6ff";
+        panel.append(link);
+      }
+      window.dispatchEvent(new Event("game-load-error"));
+    };
+    if (typeof globalThis.WebAssembly?.Suspending !== "function" || typeof globalThis.WebAssembly?.promising !== "function") {
+      showStartError("This browser is missing a WebAssembly feature this build needs. Try an up-to-date Chrome or Edge. If you opened the game inside another app, try it directly in your browser.", true);
+      return;
+    }
+    const runtime = document.createElement("script");
+    runtime.src = "game.js?v=auto-graphics-1";
+    runtime.addEventListener("error", () => showStartError("The game engine could not download. Check your connection and reload this page.", false), { once: true });
+    document.body.append(runtime);
+  })();
+</script>
 </body>
 </html>
